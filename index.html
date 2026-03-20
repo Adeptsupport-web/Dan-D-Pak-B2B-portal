@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dan-D-Pak — B2B Procurement Portal v2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+--forest: #1a2e1a;
+--moss: #2d4a2d;
+--sage: #4a7c59;
+--mint: #7fb98a;
+--cream: #f5f0e8;
+--parch: #ede7d9;
+--sand: #d4c9b0;
+--gold: #c8972a;
+--goldL: #f0d980;
+--amber: #e8a830;
+--rust: #c4532a;
+--ink: #1c1c1c;
+--muted: #6b6b5a;
+--light: #8a8a78;
+--white: #ffffff;
+--card: #faf8f3;
+--border: #e0d8cc;
+--verified: #2d6a3f;
+}
+ 
+* { margin:0; padding:0; box-sizing:border-box; }
+ 
+body {
+font-family: 'DM Sans', sans-serif;
+background: var(--cream);
+color: var(--ink);
+min-height: 100vh;
+}
+ 
+/* ── TOPBAR ── */
+.topbar {
+background: var(--forest);
+color: var(--cream);
+padding: 0 40px;
+height: 52px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+font-size: 12px;
+letter-spacing: 0.5px;
+}
+.topbar-left { display:flex; align-items:center; gap:24px; color: var(--sand); }
+.topbar-left span { display:flex; align-items:center; gap:6px; }
+.topbar-right { display:flex; align-items:center; gap:16px; }
+.powered-by {
+background: rgba(200,151,42,0.2);
+border: 1px solid rgba(200,151,42,0.4);
+color: var(--goldL);
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 11px;
+letter-spacing: 0.8px;
+font-weight: 500;
+}
+ 
+/* ── HEADER ── */
+header {
+background: var(--white);
+border-bottom: 2px solid var(--border);
+padding: 0 40px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+height: 72px;
+position: sticky; top:0; z-index:100;
+box-shadow: 0 2px 12px rgba(26,46,26,0.08);
+}
+.logo-area { display:flex; align-items:center; gap:16px; }
+.logo-icon {
+width:44px; height:44px;
+background: var(--forest);
+border-radius: 8px;
+display:flex; align-items:center; justify-content:center;
+font-family: 'Playfair Display', serif;
+color: var(--goldL);
+font-size: 18px; font-weight:700;
+letter-spacing:-1px;
+}
+.logo-text { line-height:1.2; }
+.logo-text .brand {
+font-family: 'Playfair Display', serif;
+font-size: 20px; font-weight:700;
+color: var(--forest);
+letter-spacing: -0.3px;
+}
+.logo-text .sub {
+font-size: 11px; color: var(--muted);
+letter-spacing: 1.5px; text-transform: uppercase;
+font-weight: 500;
+}
+nav { display:flex; align-items:center; gap:4px; }
+.nav-item {
+padding: 8px 16px; border-radius:6px;
+font-size: 14px; font-weight:500;
+cursor:pointer; transition: all 0.15s;
+color: var(--muted);
+border: none; background:none;
+}
+.nav-item:hover { background: var(--parch); color: var(--forest); }
+.nav-item.active {
+background: var(--forest);
+color: var(--white);
+}
+.nav-badge {
+display:inline-flex; align-items:center; justify-content:center;
+background: var(--rust); color: white;
+width:18px; height:18px; border-radius:50%;
+font-size:10px; font-weight:700;
+margin-left:6px;
+}
+.header-right { display:flex; align-items:center; gap:12px; }
+.btn-notif {
+width:40px; height:40px; border-radius:8px;
+background: var(--parch); border: 1px solid var(--border);
+cursor:pointer; display:flex; align-items:center; justify-content:center;
+font-size:18px; position:relative;
+}
+.notif-dot {
+position:absolute; top:8px; right:8px;
+width:8px; height:8px; border-radius:50%;
+background: var(--rust); border: 2px solid white;
+}
+.btn-primary {
+background: var(--sage);
+color: white; border:none;
+padding: 10px 20px; border-radius:8px;
+font-size:14px; font-weight:600;
+cursor:pointer; transition:all 0.15s;
+font-family: 'DM Sans', sans-serif;
+}
+.btn-primary:hover { background: var(--moss); transform:translateY(-1px); }
+ 
+/* ── LAYOUT ── */
+.layout { display:flex; min-height: calc(100vh - 124px); }
+ 
+/* ── SIDEBAR ── */
+.sidebar {
+width: 260px; flex-shrink:0;
+background: var(--white);
+border-right: 1px solid var(--border);
+padding: 24px 0;
+}
+.sidebar-section { margin-bottom:8px; }
+.sidebar-label {
+font-size:10px; font-weight:600; color: var(--light);
+letter-spacing:1.5px; text-transform:uppercase;
+padding: 0 20px 8px;
+}
+.sidebar-item {
+display:flex; align-items:center; gap:10px;
+padding: 10px 20px; cursor:pointer;
+font-size:14px; font-weight:400;
+color: var(--muted); transition:all 0.15s;
+border-left: 3px solid transparent;
+}
+.sidebar-item:hover { background: var(--parch); color: var(--forest); }
+.sidebar-item.active {
+background: rgba(74,124,89,0.08);
+color: var(--sage); font-weight:600;
+border-left-color: var(--sage);
+}
+.sidebar-item .icon { font-size:16px; width:20px; text-align:center; }
+.sidebar-count {
+margin-left:auto;
+background: var(--parch); color: var(--muted);
+padding:2px 8px; border-radius:10px;
+font-size:11px; font-weight:600;
+font-family: 'DM Mono', monospace;
+}
+.sidebar-count.hot { background: rgba(196,83,42,0.12); color: var(--rust); }
+ 
+.seller-card {
+margin: 20px 16px;
+background: linear-gradient(135deg, var(--forest), var(--moss));
+border-radius: 12px; padding: 16px;
+color: white;
+}
+.seller-card-name {
+font-family: 'Playfair Display', serif;
+font-size:15px; font-weight:700;
+margin-bottom:4px;
+}
+.seller-card-tier {
+font-size:10px; letter-spacing:1.5px;
+color: var(--goldL); text-transform:uppercase;
+font-weight:600; margin-bottom:12px;
+}
+.seller-card-stats { display:flex; gap:12px; }
+.stat-mini { text-align:center; }
+.stat-mini .val { font-size:16px; font-weight:700; color:var(--goldL); }
+.stat-mini .lbl { font-size:9px; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:0.8px; }
+ 
+.sidebar-divider { height:1px; background:var(--border); margin:12px 20px; }
+ 
+/* ── MAIN ── */
+main { flex:1; padding: 32px 36px; overflow-y:auto; }
+ 
+/* ── PAGE TITLE ── */
+.page-header { margin-bottom:28px; }
+.page-header h1 {
+font-family: 'Playfair Display', serif;
+font-size:28px; font-weight:700;
+color: var(--forest); margin-bottom:6px;
+}
+.page-header p { font-size:14px; color:var(--muted); }
+.breadcrumb {
+font-size:12px; color:var(--light);
+margin-bottom:8px; letter-spacing:0.3px;
+}
+ 
+/* ── TABS ── */
+.tabs { display:flex; gap:0; margin-bottom:28px; border-bottom:2px solid var(--border); }
+.tab {
+padding:10px 20px; cursor:pointer;
+font-size:14px; font-weight:500; color:var(--muted);
+border-bottom:2px solid transparent;
+margin-bottom:-2px; transition:all 0.15s;
+}
+.tab:hover { color:var(--forest); }
+.tab.active { color:var(--sage); border-bottom-color:var(--sage); font-weight:600; }
+ 
+/* ── STATS ROW ── */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+.stat-card {
+background:var(--white); border:1px solid var(--border);
+border-radius:12px; padding:20px 22px;
+position:relative; overflow:hidden;
+}
+.stat-card::after {
+content:''; position:absolute;
+bottom:0; left:0; right:0; height:3px;
+background: var(--sage);
+}
+.stat-card.gold::after { background:var(--gold); }
+.stat-card.amber::after { background:var(--amber); }
+.stat-card.rust::after { background:var(--rust); }
+.stat-label { font-size:11px; color:var(--light); text-transform:uppercase; letter-spacing:1px; font-weight:600; margin-bottom:8px; }
+.stat-value { font-size:28px; font-weight:700; color:var(--forest); font-family:'DM Mono',monospace; line-height:1; margin-bottom:6px; }
+.stat-change { font-size:12px; color:var(--sage); font-weight:500; }
+.stat-change.down { color:var(--rust); }
+ 
+/* ── TWO-COL ── */
+.two-col { display:grid; grid-template-columns:1fr 380px; gap:20px; margin-bottom:20px; }
+ 
+/* ── CARDS ── */
+.card {
+background:var(--white); border:1px solid var(--border);
+border-radius:12px; overflow:hidden;
+}
+.card-header {
+padding:18px 22px; border-bottom:1px solid var(--border);
+display:flex; align-items:center; justify-content:space-between;
+}
+.card-title { font-size:15px; font-weight:700; color:var(--forest); }
+.card-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.card-body { padding:22px; }
+.card-action {
+font-size:13px; color:var(--sage); font-weight:600;
+cursor:pointer; background:none; border:none;
+font-family:'DM Sans',sans-serif;
+}
+ 
+/* ── RFQ LIST ── */
+.rfq-list { display:flex; flex-direction:column; gap:0; }
+.rfq-item {
+padding:16px 22px; border-bottom:1px solid var(--border);
+display:flex; align-items:flex-start; gap:14px;
+cursor:pointer; transition:background 0.12s;
+position:relative;
+}
+.rfq-item:last-child { border-bottom:none; }
+.rfq-item:hover { background:var(--card); }
+.rfq-item.unread { background:rgba(74,124,89,0.04); }
+.rfq-unread-dot {
+position:absolute; left:10px; top:50%;
+transform:translateY(-50%);
+width:6px; height:6px; border-radius:50%;
+background:var(--sage);
+}
+.rfq-avatar {
+width:40px; height:40px; border-radius:10px;
+background:var(--parch); border:1px solid var(--border);
+display:flex; align-items:center; justify-content:center;
+font-size:16px; flex-shrink:0;
+}
+.rfq-content { flex:1; min-width:0; }
+.rfq-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px; }
+.rfq-buyer { font-size:14px; font-weight:600; color:var(--forest); }
+.rfq-time { font-size:11px; color:var(--light); }
+.rfq-product { font-size:13px; color:var(--muted); margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rfq-tags { display:flex; gap:6px; flex-wrap:wrap; }
+.tag {
+padding:3px 8px; border-radius:4px;
+font-size:11px; font-weight:600; letter-spacing:0.3px;
+}
+.tag-qty { background:rgba(74,124,89,0.1); color:var(--sage); }
+.tag-value { background:rgba(200,151,42,0.12); color:var(--gold); }
+.tag-urgent { background:rgba(196,83,42,0.1); color:var(--rust); }
+.tag-new { background:var(--forest); color:white; }
+.tag-pending { background:rgba(232,168,48,0.15); color:#8a6000; }
+.tag-quoted { background:rgba(74,124,89,0.1); color:var(--sage); }
+ 
+/* ── PRODUCT TABLE ── */
+.product-table { width:100%; border-collapse:collapse; }
+.product-table th {
+text-align:left; padding:10px 14px;
+font-size:11px; font-weight:600; color:var(--light);
+text-transform:uppercase; letter-spacing:0.8px;
+border-bottom:2px solid var(--border);
+background:var(--card);
+}
+.product-table td {
+padding:14px; border-bottom:1px solid var(--border);
+font-size:13px; color:var(--ink);
+vertical-align:middle;
+}
+.product-table tr:last-child td { border-bottom:none; }
+.product-table tr:hover td { background:var(--card); }
+.product-name { font-weight:600; color:var(--forest); }
+.product-sku { font-size:11px; color:var(--light); font-family:'DM Mono',monospace; }
+.cert-badges { display:flex; gap:4px; flex-wrap:wrap; }
+.cert-badge {
+padding:2px 7px; border-radius:4px;
+font-size:10px; font-weight:700;
+letter-spacing:0.5px;
+}
+.cert-haccp { background:rgba(45,106,63,0.12); color:var(--verified); border:1px solid rgba(45,106,63,0.2); }
+.cert-brc { background:rgba(200,151,42,0.12); color:var(--gold); border:1px solid rgba(200,151,42,0.2); }
+.cert-org { background:rgba(74,124,89,0.1); color:var(--sage); border:1px solid rgba(74,124,89,0.2); }
+.cert-kos { background:rgba(26,46,26,0.08); color:var(--forest); border:1px solid rgba(26,46,26,0.15); }
+.price-tier { display:flex; flex-direction:column; gap:1px; }
+.price-line { font-size:11px; color:var(--muted); font-family:'DM Mono',monospace; }
+.price-line strong { color:var(--forest); font-size:13px; }
+.stock-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+.stock-in { background:var(--sage); }
+.stock-lim { background:var(--amber); }
+ 
+/* ── ANALYTICS MINI ── */
+.analytics-mini { padding:0 22px 22px; }
+.analytics-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.analytics-label { font-size:13px; color:var(--muted); }
+.analytics-bar-wrap { flex:1; height:6px; background:var(--parch); border-radius:3px; margin:0 12px; overflow:hidden; position:relative; }
+.analytics-bar { height:100%; border-radius:3px; background:var(--sage); transition:width 0.8s ease; }
+.analytics-val { font-size:13px; font-weight:600; color:var(--forest); font-family:'DM Mono',monospace; min-width:40px; text-align:right; }
+ 
+/* ── PROFILE SUMMARY ── */
+.profile-summary { padding:22px; }
+.profile-company-header { display:flex; gap:16px; align-items:flex-start; margin-bottom:20px; }
+.company-logo-big {
+width:64px; height:64px; border-radius:12px;
+background:var(--forest);
+display:flex; align-items:center; justify-content:center;
+font-family:'Playfair Display',serif;
+color:var(--goldL); font-size:22px; font-weight:700;
+flex-shrink:0;
+}
+.company-info .name {
+font-family:'Playfair Display',serif;
+font-size:18px; font-weight:700; color:var(--forest);
+}
+.company-info .hq { font-size:12px; color:var(--muted); margin:3px 0; }
+.verified-seal {
+display:inline-flex; align-items:center; gap:5px;
+background:rgba(45,106,63,0.1); border:1px solid rgba(45,106,63,0.3);
+color:var(--verified); padding:4px 10px; border-radius:20px;
+font-size:11px; font-weight:700; letter-spacing:0.3px;
+}
+.profile-stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+.mini-stat {
+background:var(--card); border:1px solid var(--border);
+border-radius:8px; padding:12px; text-align:center;
+}
+.mini-stat .v { font-size:18px; font-weight:700; color:var(--forest); font-family:'DM Mono',monospace; }
+.mini-stat .l { font-size:10px; color:var(--light); text-transform:uppercase; letter-spacing:0.8px; margin-top:2px; }
+.cert-row { margin-bottom:16px; }
+.cert-row-title { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
+.cert-full { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--card); border:1px solid var(--border); border-radius:8px; margin-bottom:6px; }
+.cert-full .check { color:var(--sage); font-size:14px; }
+.cert-full .cname { font-size:13px; font-weight:600; color:var(--forest); flex:1; }
+.cert-full .cdate { font-size:11px; color:var(--light); font-family:'DM Mono',monospace; }
+ 
+/* ── RFQ DETAIL OVERLAY ── */
+.overlay {
+position:fixed; inset:0;
+background:rgba(26,46,26,0.5);
+backdrop-filter:blur(4px);
+z-index:200;
+display:none; align-items:center; justify-content:center;
+}
+.overlay.show { display:flex; animation:fadeIn 0.2s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.rfq-detail {
+background:var(--white); border-radius:16px;
+width:640px; max-height:90vh; overflow-y:auto;
+box-shadow:0 24px 64px rgba(0,0,0,0.25);
+animation:slideUp 0.25s ease;
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:none;opacity:1} }
+.rfq-detail-header {
+padding:24px 28px 20px;
+border-bottom:1px solid var(--border);
+display:flex; align-items:flex-start; justify-content:space-between;
+}
+.rfq-detail-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--forest); }
+.rfq-detail-sub { font-size:13px; color:var(--muted); margin-top:4px; }
+.btn-close {
+width:32px; height:32px; border-radius:8px;
+background:var(--parch); border:1px solid var(--border);
+cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center;
+flex-shrink:0;
+}
+.rfq-detail-body { padding:24px 28px; }
+.detail-section { margin-bottom:20px; }
+.detail-section-title { font-size:11px; font-weight:700; color:var(--light); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+.detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.detail-field { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.detail-field-label { font-size:10px; font-weight:600; color:var(--light); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px; }
+.detail-field-value { font-size:14px; font-weight:500; color:var(--forest); }
+.detail-field-value.mono { font-family:'DM Mono',monospace; }
+.spec-table { width:100%; border-collapse:collapse; }
+.spec-table td { padding:8px 12px; font-size:13px; border-bottom:1px solid var(--border); }
+.spec-table td:first-child { color:var(--muted); font-weight:500; width:45%; }
+.spec-table td:last-child { color:var(--forest); font-weight:600; font-family:'DM Mono',monospace; }
+.spec-table tr:last-child td { border-bottom:none; }
+.quote-form { background:var(--card); border:2px solid var(--sage); border-radius:12px; padding:20px; }
+.quote-form-title { font-size:14px; font-weight:700; color:var(--forest); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.form-group { display:flex; flex-direction:column; gap:4px; }
+.form-label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+.form-input {
+padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink);
+background:var(--white); outline:none;
+transition:border-color 0.15s;
+}
+.form-input:focus { border-color:var(--sage); }
+.btn-quote {
+width:100%; padding:12px;
+background:var(--forest); color:var(--goldL);
+border:none; border-radius:8px;
+font-size:14px; font-weight:700; font-family:'DM Sans',sans-serif;
+cursor:pointer; margin-top:14px; transition:all 0.15s;
+letter-spacing:0.3px;
+}
+.btn-quote:hover { background:var(--moss); transform:translateY(-1px); }
+ 
+/* ── FOOTER ── */
+.page-footer {
+background:var(--forest); color:rgba(255,255,255,0.5);
+padding:16px 40px; font-size:11px;
+display:flex; align-items:center; justify-content:space-between;
+letter-spacing:0.3px;
+}
+.footer-logo { color:var(--goldL); font-weight:600; }
+ 
+/* ── ANALYTICS TAB ── */
+.chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+.chart-card {
+background:var(--white); border:1px solid var(--border);
+border-radius:12px; overflow:hidden;
+}
+.chart-card-full { grid-column: 1 / -1; }
+.chart-header {
+padding:16px 20px; border-bottom:1px solid var(--border);
+display:flex; align-items:center; justify-content:space-between;
+}
+.chart-title { font-size:14px; font-weight:700; color:var(--forest); }
+.chart-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+.chart-body { padding:20px; position:relative; }
+.chart-toggle { display:flex; gap:4px; }
+.toggle-btn {
+padding:4px 10px; border-radius:6px; font-size:11px; font-weight:600;
+cursor:pointer; border:1px solid var(--border); background:var(--card);
+color:var(--muted); font-family:'DM Sans',sans-serif;
+}
+.toggle-btn.active { background:var(--forest); color:white; border-color:var(--forest); }
+ 
+/* Funnel */
+.funnel-wrap { padding:16px 20px; }
+.funnel-row {
+display:flex; align-items:center; gap:12px; margin-bottom:10px;
+}
+.funnel-label { font-size:13px; color:var(--muted); width:90px; flex-shrink:0; }
+.funnel-bar-outer { flex:1; height:32px; background:var(--parch); border-radius:6px; overflow:hidden; position:relative; }
+.funnel-bar-inner { height:100%; border-radius:6px; display:flex; align-items:center; padding-left:12px; transition:width 1s ease; }
+.funnel-val { font-size:12px; font-weight:700; color:white; font-family:'DM Mono',monospace; }
+.funnel-pct { font-size:11px; color:var(--light); min-width:36px; text-align:right; font-family:'DM Mono',monospace; }
+ 
+/* Leaderboard */
+.leaderboard { padding:4px 0; }
+.lb-row {
+display:flex; align-items:center; gap:10px;
+padding:10px 20px; border-bottom:1px solid var(--border);
+}
+.lb-row:last-child { border-bottom:none; }
+.lb-rank { font-size:13px; font-weight:700; color:var(--light); width:20px; font-family:'DM Mono',monospace; }
+.lb-avatar { width:32px; height:32px; border-radius:8px; background:var(--parch); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.lb-name { flex:1; font-size:13px; font-weight:600; color:var(--forest); }
+.lb-sub { font-size:11px; color:var(--muted); margin-top:1px; }
+.lb-val { font-size:13px; font-weight:700; color:var(--forest); font-family:'DM Mono',monospace; }
+ 
+/* AI features */
+.ai-badge {
+display:inline-flex; align-items:center; gap:4px;
+background:linear-gradient(135deg,rgba(74,124,89,0.12),rgba(200,151,42,0.08));
+border:1px solid rgba(74,124,89,0.25);
+color:var(--sage); padding:3px 8px; border-radius:20px;
+font-size:10px; font-weight:700; letter-spacing:0.5px;
+}
+.ai-insight-card {
+background:linear-gradient(135deg,var(--forest),var(--moss));
+border-radius:12px; padding:18px 20px; color:white; margin-bottom:16px;
+}
+.ai-insight-title { font-size:12px; font-weight:700; color:var(--goldL); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.ai-insight-item { display:flex; gap:8px; margin-bottom:8px; align-items:flex-start; }
+.ai-insight-item:last-child { margin-bottom:0; }
+.ai-dot { width:6px; height:6px; border-radius:50%; background:var(--mint); flex-shrink:0; margin-top:5px; }
+.ai-insight-text { font-size:12px; color:rgba(255,255,255,0.85); line-height:1.5; }
+.ai-price-suggest {
+background:rgba(74,124,89,0.06); border:1px dashed rgba(74,124,89,0.3);
+border-radius:8px; padding:10px 14px; margin-bottom:10px;
+}
+.ai-price-label { font-size:10px; font-weight:700; color:var(--sage); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px; display:flex; align-items:center; gap:5px; }
+.ai-price-val { font-size:18px; font-weight:700; color:var(--forest); font-family:'DM Mono',monospace; }
+.ai-price-reason { font-size:11px; color:var(--muted); margin-top:3px; }
+ 
+/* Payout summary */
+.payout-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:16px 20px; }
+.payout-item { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center; }
+.payout-val { font-size:20px; font-weight:700; color:var(--forest); font-family:'DM Mono',monospace; }
+.payout-lbl { font-size:10px; color:var(--light); text-transform:uppercase; letter-spacing:0.8px; margin-top:3px; }
+.payout-status {
+display:inline-flex; align-items:center; gap:5px;
+padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700;
+}
+.payout-ready { background:rgba(74,124,89,0.1); color:var(--sage); border:1px solid rgba(74,124,89,0.2); }
+ 
+/* ── ADD PRODUCT DRAWER ── */
+.drawer-overlay {
+position:fixed; inset:0;
+background:rgba(26,46,26,0.45);
+backdrop-filter:blur(3px);
+z-index:300;
+display:none; justify-content:flex-end;
+}
+.drawer-overlay.show { display:flex; animation:fadeIn 0.2s ease; }
+.drawer {
+width:580px; height:100vh;
+background:var(--white);
+overflow-y:auto;
+box-shadow:-8px 0 40px rgba(0,0,0,0.18);
+animation:slideInRight 0.28s cubic-bezier(0.16,1,0.3,1);
+display:flex; flex-direction:column;
+}
+@keyframes slideInRight {
+from { transform:translateX(100%); opacity:0; }
+to { transform:translateX(0); opacity:1; }
+}
+.drawer-header {
+padding:22px 28px 18px;
+border-bottom:1px solid var(--border);
+display:flex; align-items:center; justify-content:space-between;
+position:sticky; top:0; background:var(--white); z-index:10;
+}
+.drawer-title {
+font-family:'Playfair Display',serif;
+font-size:20px; font-weight:700; color:var(--forest);
+}
+.drawer-sub { font-size:12px; color:var(--muted); margin-top:3px; }
+.drawer-body { padding:24px 28px; flex:1; }
+.drawer-footer {
+padding:16px 28px;
+border-top:1px solid var(--border);
+display:flex; gap:10px; justify-content:flex-end;
+position:sticky; bottom:0; background:var(--white);
+}
+ 
+/* Form sections */
+.form-section { margin-bottom:24px; }
+.form-section-title {
+font-size:11px; font-weight:700; color:var(--light);
+text-transform:uppercase; letter-spacing:1px;
+margin-bottom:14px; padding-bottom:8px;
+border-bottom:1px solid var(--border);
+display:flex; align-items:center; gap:8px;
+}
+.form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.form-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+.form-group:last-child { margin-bottom:0; }
+.form-label {
+font-size:11px; font-weight:600; color:var(--muted);
+text-transform:uppercase; letter-spacing:0.5px;
+}
+.form-label .req { color:var(--rust); margin-left:2px; }
+.form-input, .form-select, .form-textarea {
+padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+font-size:13px; font-family:'DM Sans',sans-serif; color:var(--ink);
+background:var(--white); outline:none; transition:border-color 0.15s;
+width:100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+border-color:var(--sage); box-shadow:0 0 0 3px rgba(74,124,89,0.08);
+}
+.form-textarea { resize:vertical; min-height:72px; }
+.form-select { cursor:pointer; }
+.form-input.mono { font-family:'DM Mono',monospace; }
+ 
+/* Bulk pricing builder */
+.bulk-tier-row {
+display:grid; grid-template-columns:1fr 1fr 1fr 32px;
+gap:8px; align-items:center; margin-bottom:8px;
+}
+.btn-add-tier {
+display:inline-flex; align-items:center; gap:6px;
+padding:7px 14px; border:1px dashed var(--sage);
+background:rgba(74,124,89,0.04); color:var(--sage);
+border-radius:8px; font-size:12px; font-weight:600;
+cursor:pointer; margin-top:4px; font-family:'DM Sans',sans-serif;
+transition:all 0.15s;
+}
+.btn-add-tier:hover { background:rgba(74,124,89,0.1); }
+.btn-remove-tier {
+width:28px; height:28px; border-radius:6px;
+background:rgba(196,83,42,0.08); border:1px solid rgba(196,83,42,0.2);
+color:var(--rust); cursor:pointer; font-size:14px;
+display:flex; align-items:center; justify-content:center;
+flex-shrink:0; font-family:'DM Sans',sans-serif;
+}
+ 
+/* Cert checkboxes */
+.cert-check-grid {
+display:grid; grid-template-columns:1fr 1fr;
+gap:8px;
+}
+.cert-check-item {
+display:flex; align-items:center; gap:10px;
+padding:10px 12px; border:1px solid var(--border);
+border-radius:8px; cursor:pointer; transition:all 0.15s;
+background:var(--card);
+}
+.cert-check-item:hover { border-color:var(--sage); background:rgba(74,124,89,0.04); }
+.cert-check-item.checked {
+border-color:var(--sage);
+background:rgba(74,124,89,0.06);
+}
+.cert-check-item input[type=checkbox] { accent-color:var(--sage); width:15px; height:15px; cursor:pointer; }
+.cert-check-label { font-size:12px; font-weight:600; color:var(--forest); }
+.cert-check-sub { font-size:10px; color:var(--muted); margin-top:1px; }
+ 
+/* Image upload */
+.upload-zone {
+border:2px dashed var(--border); border-radius:10px;
+padding:28px; text-align:center; cursor:pointer;
+background:var(--card); transition:all 0.15s;
+}
+.upload-zone:hover { border-color:var(--sage); background:rgba(74,124,89,0.04); }
+.upload-icon { font-size:28px; margin-bottom:8px; }
+.upload-text { font-size:13px; color:var(--muted); }
+.upload-text strong { color:var(--sage); }
+.upload-hint { font-size:11px; color:var(--light); margin-top:4px; }
+ 
+/* Save buttons */
+.btn-save {
+padding:11px 24px; background:var(--forest); color:var(--goldL);
+border:none; border-radius:8px; font-size:14px; font-weight:700;
+cursor:pointer; font-family:'DM Sans',sans-serif;
+transition:all 0.15s; letter-spacing:0.3px;
+}
+.btn-save:hover { background:var(--moss); transform:translateY(-1px); }
+.btn-save-draft {
+padding:11px 20px; background:var(--card); color:var(--muted);
+border:1px solid var(--border); border-radius:8px; font-size:13px;
+font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;
+transition:all 0.15s;
+}
+.btn-save-draft:hover { border-color:var(--sage); color:var(--sage); }
+ 
+/* ── ANIMATIONS ── */
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.live-dot { display:inline-block; width:7px; height:7px; background:#4ade80; border-radius:50%; animation:pulse 2s infinite; margin-right:6px; }
+ 
+/* ── RESPONSIVE SCROLLBAR ── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--parch); }
+::-webkit-scrollbar-thumb { background:var(--sand); border-radius:3px; }
+</style>
+</head>
+<body>
+ 
+<!-- TOPBAR -->
+<div class="topbar">
+<div class="topbar-left">
+<span>🌿 Dan-D-Pak B2B Procurement Portal</span>
+<span>📍 Binh Duong, Vietnam &amp; Richmond, BC, Canada</span>
+<span><span class="live-dot"></span><a href="https://github.com/Adeptsupport-web/Dan-D-Pak-B2B-portal" target="_blank" rel="noopener noreferrer">Adeptsupport-web/Dan-D-Pak-B2B-portal</a></span>
+</div>
+<div class="topbar-right">
+<span class="powered-by">POWERED BY ADEPTLINK</span>
+</div>
+</div>
+ 
+<!-- HEADER -->
+<header>
+<div class="logo-area">
+<div class="logo-icon">D</div>
+<div class="logo-text">
+<div class="brand">Dan-D-Pak</div>
+<div class="sub">B2B Seller Portal</div>
+</div>
+</div>
+<nav>
+<button class="nav-item active" onclick="showTab('dashboard')">Dashboard</button>
+<button class="nav-item" onclick="showTab('rfq')">RFQ Inbox <span class="nav-badge">3</span></button>
+<button class="nav-item" onclick="showTab('products')">Products</button>
+<button class="nav-item" onclick="showTab('analytics')">Analytics</button>
+<button class="nav-item" onclick="showTab('profile')">Profile</button>
+</nav>
+<div class="header-right">
+<div class="btn-notif">🔔<div class="notif-dot"></div></div>
+<button class="btn-primary" onclick="document.getElementById('rfqOverlay').classList.add('show')">+ New RFQ</button>
+</div>
+</header>
+ 
+<!-- LAYOUT -->
+<div class="layout">
+ 
+<!-- SIDEBAR -->
+<aside class="sidebar">
+<div class="seller-card">
+<div class="seller-card-name">Dan On Foods Corp.</div>
+<div class="seller-card-tier">✦ Enterprise Partner</div>
+<div class="seller-card-stats">
+<div class="stat-mini"><div class="val">94</div><div class="lbl">Trust Score</div></div>
+<div class="stat-mini"><div class="val">2,041</div><div class="lbl">SKUs</div></div>
+<div class="stat-mini"><div class="val">30+</div><div class="lbl">Markets</div></div>
+</div>
+</div>
+ 
+<div class="sidebar-divider"></div>
+<div class="sidebar-section">
+<div class="sidebar-label">Overview</div>
+<div class="sidebar-item active" onclick="showTab('dashboard')"><span class="icon">📊</span>Dashboard</div>
+<div class="sidebar-item" onclick="showTab('rfq')"><span class="icon">📥</span>RFQ Inbox<span class="sidebar-count hot">3</span></div>
+<div class="sidebar-item"><span class="icon">📋</span>Quotes Sent<span class="sidebar-count">7</span></div>
+<div class="sidebar-item" onclick="showTab('analytics')"><span class="icon">✅</span>Orders<span class="sidebar-count">12</span></div>
+</div>
+ 
+<div class="sidebar-divider"></div>
+<div class="sidebar-section">
+<div class="sidebar-label">Catalog</div>
+<div class="sidebar-item" onclick="showTab('products')"><span class="icon">🥜</span>Products<span class="sidebar-count">2,041</span></div>
+<div class="sidebar-item"><span class="icon">📦</span>Sample Requests<span class="sidebar-count">4</span></div>
+</div>
+ 
+<div class="sidebar-divider"></div>
+<div class="sidebar-section">
+<div class="sidebar-label">Account</div>
+<div class="sidebar-item" onclick="showTab('profile')"><span class="icon">🏭</span>Seller Profile</div>
+<div class="sidebar-item"><span class="icon">📜</span>Certifications</div>
+<div class="sidebar-item" onclick="showTab('analytics')"><span class="icon">💰</span>Revenue & Billing</div>
+</div>
+</aside>
+ 
+<!-- MAIN -->
+<main>
+ 
+<!-- DASHBOARD TAB -->
+<div id="tab-dashboard">
+<div class="page-header">
+<div class="breadcrumb">Dan-D-Pak Portal → Dashboard</div>
+<h1>Good morning, Dan-D-Pak Team 👋</h1>
+<p>3 new RFQs require your response today — avg deal value <strong>$12,400 USD</strong></p>
+</div>
+ 
+<div class="stats-row">
+<div class="stat-card">
+<div class="stat-label">RFQs This Month</div>
+<div class="stat-value">17</div>
+<div class="stat-change">↑ +6 vs last month</div>
+</div>
+<div class="stat-card gold">
+<div class="stat-label">GMV (30 days)</div>
+<div class="stat-value">$74K</div>
+<div class="stat-change">↑ First month on platform</div>
+</div>
+<div class="stat-card amber">
+<div class="stat-label">Quote → Order Rate</div>
+<div class="stat-value">68%</div>
+<div class="stat-change">↑ Industry avg: 32%</div>
+</div>
+<div class="stat-card rust">
+<div class="stat-label">Avg Response Time</div>
+<div class="stat-value">4.2h</div>
+<div class="stat-change">Target: under 24h ✓</div>
+</div>
+</div>
+ 
+<div class="two-col">
+<!-- RFQ INBOX PREVIEW -->
+<div class="card">
+<div class="card-header">
+<div>
+<div class="card-title">RFQ Inbox — Awaiting Response</div>
+<div class="card-sub">3 new inquiries from verified buyers</div>
+</div>
+<button class="card-action" onclick="showTab('rfq')">View all →</button>
+</div>
+<div class="rfq-list">
+<div class="rfq-item unread" onclick="openRFQ(1)">
+<div class="rfq-unread-dot"></div>
+<div class="rfq-avatar">🏨</div>
+<div class="rfq-content">
+<div class="rfq-top">
+<span class="rfq-buyer">Vinpearl Hospitality Group</span>
+<span class="rfq-time">2h ago</span>
+</div>
+<div class="rfq-product">W180 Cashews — Roasted, Unsalted · 500kg/month recurring</div>
+<div class="rfq-tags">
+<span class="tag tag-qty">500 kg/mo</span>
+<span class="tag tag-value">~$8,500 USD</span>
+<span class="tag tag-new">NEW</span>
+<span class="tag tag-urgent">Deadline: 3 days</span>
+<span class="ai-badge">✦ AI Match 96%</span>
+</div>
+</div>
+</div>
+<div class="rfq-item unread" onclick="openRFQ(2)">
+<div class="rfq-unread-dot"></div>
+<div class="rfq-avatar">🧁</div>
+<div class="rfq-content">
+<div class="rfq-top">
+<span class="rfq-buyer">ABC Bakery Chain — Hanoi</span>
+<span class="rfq-time">5h ago</span>
+</div>
+<div class="rfq-product">Almond Flour (Blanched), Non-GMO Certified · 200kg trial</div>
+<div class="rfq-tags">
+<span class="tag tag-qty">200 kg</span>
+<span class="tag tag-value">~$3,200 USD</span>
+<span class="tag tag-new">NEW</span>
+<span class="ai-badge">✦ AI Match 88%</span>
+</div>
+</div>
+</div>
+<div class="rfq-item unread" onclick="openRFQ(3)">
+<div class="rfq-unread-dot"></div>
+<div class="rfq-avatar">🍜</div>
+<div class="rfq-content">
+<div class="rfq-top">
+<span class="rfq-buyer">Golden Dragon Food Co. — HCMC</span>
+<span class="rfq-time">Yesterday</span>
+</div>
+<div class="rfq-product">Mixed Spice Blends (5-Spice, Turmeric, Paprika) · 3 variants</div>
+<div class="rfq-tags">
+<span class="tag tag-qty">100 kg each</span>
+<span class="tag tag-value">~$4,500 USD</span>
+<span class="tag tag-pending">PENDING QUOTE</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+ 
+<!-- PROFILE SIDEBAR -->
+<div style="display:flex;flex-direction:column;gap:16px;">
+<!-- ANALYTICS -->
+<div class="card">
+<div class="card-header">
+<div class="card-title">Product Views This Week</div>
+</div>
+<div class="analytics-mini" style="padding-top:16px;">
+<div class="analytics-row">
+<span class="analytics-label">W180 Cashews</span>
+<div class="analytics-bar-wrap"><div class="analytics-bar" style="width:82%"></div></div>
+<span class="analytics-val">82</span>
+</div>
+<div class="analytics-row">
+<span class="analytics-label">Almond Blanched</span>
+<div class="analytics-bar-wrap"><div class="analytics-bar" style="width:65%"></div></div>
+<span class="analytics-val">65</span>
+</div>
+<div class="analytics-row">
+<span class="analytics-label">Dan-D-Organic Line</span>
+<div class="analytics-bar-wrap"><div class="analytics-bar" style="width:48%"></div></div>
+<span class="analytics-val">48</span>
+</div>
+<div class="analytics-row">
+<span class="analytics-label">5-Spice Blend</span>
+<div class="analytics-bar-wrap"><div class="analytics-bar" style="width:33%"></div></div>
+<span class="analytics-val">33</span>
+</div>
+<div class="analytics-row" style="margin-bottom:0">
+<span class="analytics-label">Pistachio Kernels</span>
+<div class="analytics-bar-wrap"><div class="analytics-bar" style="width:28%"></div></div>
+<span class="analytics-val">28</span>
+</div>
+</div>
+</div>
+ 
+<!-- AI INSIGHTS -->
+<div class="ai-insight-card">
+<div class="ai-insight-title">✦ AI Insights <span class="ai-badge" style="background:rgba(200,151,42,0.2);border-color:rgba(200,151,42,0.4);color:var(--goldL)">ENTERPRISE</span></div>
+<div class="ai-insight-item"><div class="ai-dot"></div><div class="ai-insight-text"><strong>Demand spike detected:</strong> Cashew W180 searches from Da Nang up 340% this week — 3 hotel chains likely re-stocking pre-summer season.</div></div>
+<div class="ai-insight-item"><div class="ai-dot"></div><div class="ai-insight-text"><strong>Pricing opportunity:</strong> Your W180 quoted at $16.80/kg. Market avg is $17.40. You can raise by $0.40–0.60 without losing competitiveness.</div></div>
+<div class="ai-insight-item"><div class="ai-dot"></div><div class="ai-insight-text"><strong>New segment alert:</strong> 5 bakery chains in Hanoi searching for blanched almond flour — no active supplier yet. Consider proactive listing.</div></div>
+</div>
+ 
+<!-- CERT STATUS -->
+<div class="card">
+<div class="card-header">
+<div class="card-title">Certifications</div>
+<span class="verified-seal">✓ All Verified</span>
+</div>
+<div style="padding:14px 18px;">
+<div class="cert-full"><span class="check">✓</span><span class="cname">HACCP</span><span class="cdate">Valid until Dec 2026</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">BRC Global Standard</span><span class="cdate">Valid until Sep 2026</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">Kosher Certification</span><span class="cdate">Valid until Jun 2026</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">SA8000 (Social Accountability)</span><span class="cdate">Valid until Mar 2027</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ 
+<!-- RFQ TAB -->
+<div id="tab-rfq" style="display:none">
+<div class="page-header">
+<div class="breadcrumb">Dan-D-Pak Portal → RFQ Inbox</div>
+<h1>RFQ Inbox</h1>
+<p>17 total inquiries this month · 3 awaiting your response</p>
+</div>
+<div class="tabs">
+<div class="tab active">All (17)</div>
+<div class="tab">New (3)</div>
+<div class="tab">Quoted (7)</div>
+<div class="tab">Awarded (5)</div>
+<div class="tab">Declined (2)</div>
+</div>
+<div class="card">
+<div class="rfq-list">
+<div class="rfq-item unread" onclick="openRFQ(1)">
+<div class="rfq-unread-dot"></div>
+<div class="rfq-avatar">🏨</div>
+<div class="rfq-content">
+<div class="rfq-top"><span class="rfq-buyer">Vinpearl Hospitality Group — Da Nang</span><span class="rfq-time">2h ago</span></div>
+<div class="rfq-product">W180 Premium Cashews, Roasted &amp; Unsalted, HACCP required · 500kg/month recurring supply</div>
+<div class="rfq-tags">
+<span class="tag tag-qty">500 kg/month</span><span class="tag tag-value">~$8,500/mo</span>
+<span class="tag tag-new">NEW</span><span class="tag tag-urgent">Respond by: 3 days</span>
+</div>
+</div>
+</div>
+<div class="rfq-item unread" onclick="openRFQ(2)">
+<div class="rfq-unread-dot"></div>
+<div class="rfq-avatar">🧁</div>
+<div class="rfq-content">
+<div class="rfq-top"><span class="rfq-buyer">ABC Bakery Chain — Hanoi (12 outlets)</span><span class="rfq-time">5h ago</span></div>
+<div class="rfq-product">Almond Flour, Blanched, Non-GMO · Trial order 200kg, potential 500kg/month if quality approved</div>
+<div class="rfq-tags"><span class="tag tag-qty">200 kg trial</span><span class="tag tag-value">~$3,200 USD</span><span class="tag tag-new">NEW</span></div>
+</div>
+</div>
+<div class="rfq-item unread" onclick="openRFQ(3)">
+<div class="rfq-unread-dot"></div>
+<div class="rfq-avatar">🍜</div>
+<div class="rfq-content">
+<div class="rfq-top"><span class="rfq-buyer">Golden Dragon Food Co. — Ho Chi Minh City</span><span class="rfq-time">Yesterday 14:30</span></div>
+<div class="rfq-product">Spice Blends: Chinese 5-Spice, Turmeric Powder, Smoked Paprika · food-grade, lab tested</div>
+<div class="rfq-tags"><span class="tag tag-qty">100 kg × 3 SKUs</span><span class="tag tag-value">~$4,500 USD</span><span class="tag tag-pending">PENDING QUOTE</span></div>
+</div>
+</div>
+<div class="rfq-item" onclick="openRFQ(2)">
+<div class="rfq-avatar">🛒</div>
+<div class="rfq-content">
+<div class="rfq-top"><span class="rfq-buyer">Viet Hoa Foods Inc. — Vancouver, Canada</span><span class="rfq-time">3 days ago</span></div>
+<div class="rfq-product">Assorted nuts gift pack (Dan-D-Pak branded), for Vietnamese diaspora retail, 2×/year large order</div>
+<div class="rfq-tags"><span class="tag tag-qty">5,000 units</span><span class="tag tag-value">$22,000 USD</span><span class="tag tag-quoted">QUOTED — Awaiting award</span></div>
+</div>
+</div>
+<div class="rfq-item" onclick="openRFQ(2)">
+<div class="rfq-avatar">☕</div>
+<div class="rfq-content">
+<div class="rfq-top"><span class="rfq-buyer">Highlands Coffee Supply — Ho Chi Minh City</span><span class="rfq-time">5 days ago</span></div>
+<div class="rfq-product">Organic Almonds &amp; Cashews for in-store snack offering, Organic cert + allergen declaration required</div>
+<div class="rfq-tags"><span class="tag tag-qty">300 kg/month</span><span class="tag tag-value">$6,900/mo</span><span class="tag tag-quoted">QUOTED — Awaiting award</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ 
+<!-- PRODUCTS TAB -->
+<div id="tab-products" style="display:none">
+<div class="page-header">
+<div class="breadcrumb">Dan-D-Pak Portal → Products</div>
+<div style="display:flex;align-items:flex-start;justify-content:space-between;">
+<div>
+<h1>B2B Product Catalog</h1>
+<p>2,041 active SKUs · Pricing visible to verified buyers only</p>
+</div>
+<button class="btn-primary" onclick="openAddProduct()" style="margin-top:6px;display:flex;align-items:center;gap:6px;">
+<span style="font-size:18px;line-height:1">+</span> Add Product
+</button>
+</div>
+</div>
+<div class="card">
+<div class="card-header">
+<div><div class="card-title">Featured SKUs — Most Viewed This Week</div><div class="card-sub">Showing top 6 of 2,041 products</div></div>
+<button class="card-action">Manage all →</button>
+</div>
+<table class="product-table">
+<thead>
+<tr>
+<th>Product</th>
+<th>Specs</th>
+<th>Certifications</th>
+<th>B2B Pricing</th>
+<th>Availability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><div class="product-name">W180 Cashews — Roasted</div><div class="product-sku">DDP-CW180-RST-1KG</div></td>
+<td><span style="font-size:12px;color:var(--muted)">Protein: 18%<br>Moisture: ≤4%<br>Broken: ≤2%</span></td>
+<td><div class="cert-badges"><span class="cert-badge cert-haccp">HACCP</span><span class="cert-badge cert-brc">BRC</span><span class="cert-badge cert-kos">Kosher</span></div></td>
+<td><div class="price-tier"><span class="price-line"><strong>$18.50</strong>/kg (10–49kg)</span><span class="price-line"><strong>$16.80</strong>/kg (50–499kg)</span><span class="price-line"><strong>$14.20</strong>/kg (500kg+)</span></div></td>
+<td><span class="stock-dot stock-in"></span>In Stock · 12 ton</td>
+</tr>
+<tr>
+<td><div class="product-name">Almond Flour — Blanched</div><div class="product-sku">DDP-ALM-FL-BL-1KG</div></td>
+<td><span style="font-size:12px;color:var(--muted)">Protein: 21%<br>Fat: 52%<br>Extra Fine Grind</span></td>
+<td><div class="cert-badges"><span class="cert-badge cert-haccp">HACCP</span><span class="cert-badge cert-org">Organic</span><span class="cert-badge cert-kos">Kosher</span></div></td>
+<td><div class="price-tier"><span class="price-line"><strong>$15.20</strong>/kg (10–49kg)</span><span class="price-line"><strong>$13.50</strong>/kg (50–499kg)</span><span class="price-line"><strong>$11.90</strong>/kg (500kg+)</span></div></td>
+<td><span class="stock-dot stock-in"></span>In Stock · 8 ton</td>
+</tr>
+<tr>
+<td><div class="product-name">Chinese 5-Spice Blend</div><div class="product-sku">DDP-SP-5SPICE-500G</div></td>
+<td><span style="font-size:12px;color:var(--muted)">Mesh: 60<br>VOC: ≥1.5%<br>Origin: VN/CN</span></td>
+<td><div class="cert-badges"><span class="cert-badge cert-haccp">HACCP</span><span class="cert-badge cert-kos">Kosher</span></div></td>
+<td><div class="price-tier"><span class="price-line"><strong>$8.90</strong>/kg (10–49kg)</span><span class="price-line"><strong>$7.50</strong>/kg (50–499kg)</span><span class="price-line"><strong>$6.20</strong>/kg (500kg+)</span></div></td>
+<td><span class="stock-dot stock-lim"></span>Limited · 2.5 ton</td>
+</tr>
+<tr>
+<td><div class="product-name">Pistachio Kernels — Roasted</div><div class="product-sku">DDP-PST-KNL-RST-1KG</div></td>
+<td><span style="font-size:12px;color:var(--muted)">Color: Green AA<br>Moisture: ≤3.5%<br>Origin: Iran/USA</span></td>
+<td><div class="cert-badges"><span class="cert-badge cert-haccp">HACCP</span><span class="cert-badge cert-brc">BRC</span></div></td>
+<td><div class="price-tier"><span class="price-line"><strong>$24.00</strong>/kg (10–49kg)</span><span class="price-line"><strong>$21.50</strong>/kg (50–499kg)</span><span class="price-line"><strong>$18.90</strong>/kg (500kg+)</span></div></td>
+<td><span class="stock-dot stock-in"></span>In Stock · 6 ton</td>
+</tr>
+<tr>
+<td><div class="product-name">Organic Dried Cranberries</div><div class="product-sku">DDP-ORG-CRNB-1KG</div></td>
+<td><span style="font-size:12px;color:var(--muted)">Brix: 70–78<br>Moisture: ≤18%<br>No sulfites</span></td>
+<td><div class="cert-badges"><span class="cert-badge cert-org">USDA Organic</span><span class="cert-badge cert-haccp">HACCP</span><span class="cert-badge cert-kos">Kosher</span></div></td>
+<td><div class="price-tier"><span class="price-line"><strong>$12.80</strong>/kg (10–49kg)</span><span class="price-line"><strong>$10.90</strong>/kg (50–499kg)</span><span class="price-line"><strong>$9.40</strong>/kg (500kg+)</span></div></td>
+<td><span class="stock-dot stock-in"></span>In Stock · 15 ton</td>
+</tr>
+<tr>
+<td><div class="product-name">Turmeric Powder — Food Grade</div><div class="product-sku">DDP-SP-TURMR-1KG</div></td>
+<td><span style="font-size:12px;color:var(--muted)">Curcumin: ≥3%<br>Mesh: 60–80<br>Origin: VN</span></td>
+<td><div class="cert-badges"><span class="cert-badge cert-haccp">HACCP</span><span class="cert-badge cert-brc">BRC</span><span class="cert-badge cert-org">Organic</span></div></td>
+<td><div class="price-tier"><span class="price-line"><strong>$6.50</strong>/kg (10–49kg)</span><span class="price-line"><strong>$5.20</strong>/kg (50–499kg)</span><span class="price-line"><strong>$4.10</strong>/kg (500kg+)</span></div></td>
+<td><span class="stock-dot stock-in"></span>In Stock · 20 ton</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+ 
+<!-- PROFILE TAB -->
+<div id="tab-profile" style="display:none">
+<div class="page-header">
+<div class="breadcrumb">Dan-D-Pak Portal → Seller Profile</div>
+<h1>Seller Profile</h1>
+<p>Visible to all verified buyers on Adeptlink</p>
+</div>
+<div class="two-col">
+<div class="card">
+<div class="card-header"><div class="card-title">Company Overview</div><span class="verified-seal">✓ Adeptlink Verified</span></div>
+<div class="profile-summary">
+<div class="profile-company-header">
+<div class="company-logo-big">D</div>
+<div class="company-info">
+<div class="name">Dan On Foods Corporation</div>
+<div class="hq">🇨🇦 HQ: Richmond, British Columbia, Canada</div>
+<div class="hq">🇻🇳 Factory: Binh Duong Province, Vietnam (2 plants)</div>
+<div style="margin-top:8px"><span class="verified-seal">✓ Verified Manufacturer</span></div>
+</div>
+</div>
+<div class="profile-stats-grid">
+<div class="mini-stat"><div class="v">1989</div><div class="l">Est. Year</div></div>
+<div class="mini-stat"><div class="v">700+</div><div class="l">Employees</div></div>
+<div class="mini-stat"><div class="v">$200M+</div><div class="l">Revenue</div></div>
+<div class="mini-stat"><div class="v">30+</div><div class="l">Export Markets</div></div>
+<div class="mini-stat"><div class="v">2,041</div><div class="l">Active SKUs</div></div>
+<div class="mini-stat"><div class="v">6</div><div class="l">Countries</div></div>
+</div>
+<div class="cert-row">
+<div class="cert-row-title">Verified Certifications</div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">HACCP — Food Safety Management</span><span class="cdate">Bureau Veritas · Dec 2026</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">BRC Global Standard Grade A</span><span class="cdate">SGS · Sep 2026</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">Kosher Certification</span><span class="cdate">Orthodox Union · Jun 2026</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">SA8000 — Social Accountability</span><span class="cdate">SAI Global · Mar 2027</span></div>
+<div class="cert-full"><span class="check">✓</span><span class="cname">USDA Organic (selected products)</span><span class="cdate">CCOF · Jan 2027</span></div>
+</div>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;">
+<div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Brands</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<span style="background:var(--forest);color:var(--goldL);padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;">Dan-D-Pak™</span>
+<span style="background:var(--moss);color:white;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;">Dan-D-Bulk™</span>
+<span style="background:var(--sage);color:white;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;">Dan-D-Organic™</span>
+<span style="background:var(--amber);color:var(--forest);padding:5px 12px;border-radius:6px;font-size:12px;font-weight:700;">Andi™</span>
+</div>
+</div>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;">
+<div class="card">
+<div class="card-header"><div class="card-title">Platform Performance</div></div>
+<div style="padding:20px;">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+<div class="mini-stat"><div class="v" style="color:var(--sage)">94</div><div class="l">Trust Score</div></div>
+<div class="mini-stat"><div class="v" style="color:var(--gold)">4.2h</div><div class="l">Avg Response</div></div>
+<div class="mini-stat"><div class="v" style="color:var(--sage)">68%</div><div class="l">Quote→Order</div></div>
+<div class="mini-stat"><div class="v" style="color:var(--forest)">12</div><div class="l">Orders Completed</div></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-header"><div class="card-title">Factory Locations</div></div>
+<div style="padding:16px;">
+<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;">
+<div style="font-weight:600;color:var(--forest);font-size:13px;">🏭 Plant 1 — Thu Dau Mot</div>
+<div style="font-size:12px;color:var(--muted);margin-top:2px;">Binh Duong Province, Vietnam · Est. 1999</div>
+<div style="font-size:11px;color:var(--light);margin-top:4px;">60,000 sqm · Solar powered · Cashews, Nuts processing</div>
+</div>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;">
+<div style="font-weight:600;color:var(--forest);font-size:13px;">🏭 Plant 2 — My Phuoc 3 (New)</div>
+<div style="font-size:12px;color:var(--muted);margin-top:2px;">Ben Cat, Binh Duong, Vietnam · Est. 2018</div>
+<div style="font-size:11px;color:var(--light);margin-top:4px;">60,000 sqm · Automated · $20M USD investment</div>
+</div>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;">
+<div style="font-weight:600;color:var(--forest);font-size:13px;">🏢 HQ &amp; Showroom — Richmond BC</div>
+<div style="font-size:12px;color:var(--muted);margin-top:2px;">11760 Machrina Way, Richmond, BC V7A 4V1</div>
+<div style="font-size:11px;color:var(--light);margin-top:4px;">+ Sala HCMC Showroom · District 2</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ 
+<!-- ANALYTICS TAB -->
+<div id="tab-analytics" style="display:none">
+<div class="page-header">
+<div class="breadcrumb">Dan-D-Pak Portal → Revenue & Analytics</div>
+<h1>Revenue & Analytics</h1>
+<p>Tháng 3/2026 · Cập nhật realtime · Enterprise Plan</p>
+</div>
+ 
+<!-- KPI ROW -->
+<div class="stats-row" style="margin-bottom:20px;">
+<div class="stat-card gold">
+<div class="stat-label">GMV Tháng Này</div>
+<div class="stat-value">$74K</div>
+<div class="stat-change">↑ Tháng đầu tiên trên Adeptlink</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Commission Phải Trả</div>
+<div class="stat-value">$1,295</div>
+<div class="stat-change">1.75% · Enterprise rate</div>
+</div>
+<div class="stat-card amber">
+<div class="stat-label">Doanh Thu Thực Nhận</div>
+<div class="stat-value">$72.7K</div>
+<div class="stat-change">Sau commission + VAT</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Payout Kỳ Tới</div>
+<div class="stat-value">$38.4K</div>
+<div class="stat-change payout-ready" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;background:rgba(74,124,89,0.1);color:var(--sage);padding:3px 8px;border-radius:10px;">✓ Sẵn sàng ngày 15/3</div>
+</div>
+</div>
+ 
+<!-- CHARTS ROW 1 -->
+<div class="chart-grid">
+<!-- REVENUE LINE CHART -->
+<div class="chart-card chart-card-full">
+<div class="chart-header">
+<div>
+<div class="chart-title">GMV & Doanh Thu Theo Tuần</div>
+<div class="chart-sub">8 tuần gần nhất · USD</div>
+</div>
+<div class="chart-toggle">
+<button class="toggle-btn active" onclick="switchChart('gmv')">GMV</button>
+<button class="toggle-btn" onclick="switchChart('orders')">Orders</button>
+<button class="toggle-btn" onclick="switchChart('rfq')">RFQs</button>
+</div>
+</div>
+<div class="chart-body">
+<canvas id="revenueChart" height="90"></canvas>
+</div>
+</div>
+</div>
+ 
+<!-- CHARTS ROW 2 -->
+<div class="chart-grid">
+<!-- ORDER FUNNEL -->
+<div class="chart-card">
+<div class="chart-header">
+<div>
+<div class="chart-title">Funnel RFQ → Doanh Thu</div>
+<div class="chart-sub">Tháng 3/2026 · 17 RFQs</div>
+</div>
+</div>
+<div class="funnel-wrap">
+<div class="funnel-row">
+<div class="funnel-label">RFQ nhận</div>
+<div class="funnel-bar-outer"><div class="funnel-bar-inner" style="width:100%;background:var(--forest)"><span class="funnel-val">17</span></div></div>
+<div class="funnel-pct">100%</div>
+</div>
+<div class="funnel-row">
+<div class="funnel-label">Đã quote</div>
+<div class="funnel-bar-outer"><div class="funnel-bar-inner" style="width:76%;background:var(--moss)"><span class="funnel-val">13</span></div></div>
+<div class="funnel-pct">76%</div>
+</div>
+<div class="funnel-row">
+<div class="funnel-label">Buyer xem</div>
+<div class="funnel-bar-outer"><div class="funnel-bar-inner" style="width:65%;background:var(--sage)"><span class="funnel-val">11</span></div></div>
+<div class="funnel-pct">65%</div>
+</div>
+<div class="funnel-row">
+<div class="funnel-label">Thành order</div>
+<div class="funnel-bar-outer"><div class="funnel-bar-inner" style="width:47%;background:var(--mint)"><span class="funnel-val">8</span></div></div>
+<div class="funnel-pct">47%</div>
+</div>
+<div class="funnel-row" style="margin-bottom:0">
+<div class="funnel-label">Đã thanh toán</div>
+<div class="funnel-bar-outer"><div class="funnel-bar-inner" style="width:35%;background:var(--gold)"><span class="funnel-val" style="color:var(--forest)">6</span></div></div>
+<div class="funnel-pct">35%</div>
+</div>
+</div>
+</div>
+ 
+<!-- TOP BUYERS -->
+<div class="chart-card">
+<div class="chart-header">
+<div class="chart-title">Top Buyers theo GMV</div>
+</div>
+<div class="leaderboard">
+<div class="lb-row">
+<div class="lb-rank">#1</div>
+<div class="lb-avatar">🏨</div>
+<div style="flex:1"><div class="lb-name">Vinpearl Hospitality</div><div style="font-size:11px;color:var(--muted)">W180 Cashews · Da Nang</div></div>
+<div class="lb-val">$22,400</div>
+</div>
+<div class="lb-row">
+<div class="lb-rank">#2</div>
+<div class="lb-avatar">🛒</div>
+<div style="flex:1"><div class="lb-name">Viet Hoa Foods Inc.</div><div style="font-size:11px;color:var(--muted)">Gift packs · Vancouver</div></div>
+<div class="lb-val">$18,200</div>
+</div>
+<div class="lb-row">
+<div class="lb-rank">#3</div>
+<div class="lb-avatar">☕</div>
+<div style="flex:1"><div class="lb-name">Highlands Coffee Supply</div><div style="font-size:11px;color:var(--muted)">Organic nuts · HCMC</div></div>
+<div class="lb-val">$14,600</div>
+</div>
+<div class="lb-row">
+<div class="lb-rank">#4</div>
+<div class="lb-avatar">🧁</div>
+<div style="flex:1"><div class="lb-name">ABC Bakery Chain</div><div style="font-size:11px;color:var(--muted)">Almond flour · Hanoi</div></div>
+<div class="lb-val">$8,900</div>
+</div>
+<div class="lb-row">
+<div class="lb-rank">#5</div>
+<div class="lb-avatar">🍜</div>
+<div style="flex:1"><div class="lb-name">Golden Dragon Food Co.</div><div style="font-size:11px;color:var(--muted)">Spice blends · HCMC</div></div>
+<div class="lb-val">$5,400</div>
+</div>
+</div>
+</div>
+</div>
+ 
+<!-- CHARTS ROW 3 -->
+<div class="chart-grid" style="margin-top:20px;">
+<!-- PRODUCT REVENUE PIE -->
+<div class="chart-card">
+<div class="chart-header">
+<div>
+<div class="chart-title">Doanh Thu Theo SKU</div>
+<div class="chart-sub">Top 5 sản phẩm · Tháng 3</div>
+</div>
+</div>
+<div class="chart-body">
+<canvas id="skuChart" height="180"></canvas>
+</div>
+</div>
+ 
+<!-- PAYOUT & COMMISSION -->
+<div class="chart-card">
+<div class="chart-header">
+<div>
+<div class="chart-title">Billing & Payout</div>
+<div class="chart-sub">Enterprise Plan · $199 CAD/mo</div>
+</div>
+<span class="verified-seal">✓ Active</span>
+</div>
+<div class="payout-grid">
+<div class="payout-item"><div class="payout-val">$72.7K</div><div class="payout-lbl">Doanh thu thực</div></div>
+<div class="payout-item"><div class="payout-val">$1,295</div><div class="payout-lbl">Commission (1.75%)</div></div>
+<div class="payout-item"><div class="payout-val" style="color:var(--sage)">$38.4K</div><div class="payout-lbl">Payout kỳ này</div></div>
+</div>
+<div style="padding:0 16px 16px;">
+<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;">
+<div style="font-size:11px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Lịch Payout</div>
+<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span style="color:var(--muted)">Kỳ này (1-15/3)</span><span style="font-weight:600;color:var(--forest);font-family:'DM Mono',monospace;">$38,400 USD</span></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span style="color:var(--muted)">Kỳ trước đã nhận</span><span style="font-weight:600;color:var(--sage);font-family:'DM Mono',monospace;">$34,310 ✓</span></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--muted)">Đang chờ xác nhận</span><span style="font-weight:600;color:var(--amber);font-family:'DM Mono',monospace;">$12,600 ⏳</span></div>
+</div>
+<div style="margin-top:10px;background:rgba(74,124,89,0.06);border:1px dashed rgba(74,124,89,0.3);border-radius:8px;padding:10px 12px;">
+<div class="ai-price-label" style="margin-bottom:4px;">✦ AI Forecast</div>
+<div style="font-size:12px;color:var(--muted)">Dự báo GMV tháng tới: <strong style="color:var(--forest)">$95K–$115K USD</strong> dựa trên 3 RFQ recurring đang mở và tăng trưởng 28%/tuần.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+ 
+</main>
+</div>
+ 
+<!-- ADD PRODUCT DRAWER -->
+<div class="drawer-overlay" id="addProductDrawer" onclick="closeDrawer(event)">
+<div class="drawer">
+<div class="drawer-header">
+<div>
+<div class="drawer-title">Add New Product</div>
+<div class="drawer-sub">B2B Seller Portal · Dan-D-Pak catalog</div>
+</div>
+<button class="btn-close" onclick="document.getElementById('addProductDrawer').classList.remove('show')">✕</button>
+</div>
+ 
+<div class="drawer-body">
+ 
+<!-- PRODUCT IDENTITY (minimal header, always needed) -->
+<div class="form-section">
+<div class="form-section-title">📦 Product</div>
+<div class="form-group">
+<label class="form-label">Product Name <span class="req">*</span></label>
+<input class="form-input" placeholder="e.g. W180 Cashews — Raw, Whole" value="W240 Cashews — Raw, Whole">
+</div>
+<div class="form-grid-2">
+<div class="form-group">
+<label class="form-label">SKU Code <span class="req">*</span></label>
+<input class="form-input mono" placeholder="DDP-CW240-RAW-1KG" value="DDP-CW240-RAW-1KG">
+</div>
+<div class="form-group">
+<label class="form-label">Category</label>
+<select class="form-select">
+<option selected>Nuts &amp; Seeds</option>
+<option>Dried Fruit</option>
+<option>Spices &amp; Blends</option>
+<option>Flour &amp; Powder</option>
+<option>Granola &amp; Cereal</option>
+<option>Nut Milk / Beverage</option>
+</select>
+</div>
+</div>
+</div>
+ 
+<!-- SECTION 1: B2B PRICING & MOQ -->
+<div class="form-section">
+<div class="form-section-title">💰 B2B Pricing &amp; MOQ</div>
+ 
+<!-- MOQ + Incoterm row -->
+<div class="form-grid-2" style="margin-bottom:14px;">
+<div class="form-group" style="margin-bottom:0">
+<label class="form-label">MOQ — Min. Order Qty <span class="req">*</span></label>
+<div style="display:flex;align-items:center;gap:8px;">
+<input class="form-input mono" value="50" style="max-width:100px;">
+<select class="form-select" style="flex:1;">
+<option selected>kg</option>
+<option>ton</option>
+<option>carton</option>
+</select>
+</div>
+</div>
+<div class="form-group" style="margin-bottom:0">
+<label class="form-label">Incoterm</label>
+<select class="form-select">
+<option>EXW — Ex Works</option>
+<option selected>FOB — Free on Board</option>
+<option>CIF — Cost, Insurance, Freight</option>
+<option>DDP — Delivered Duty Paid</option>
+</select>
+</div>
+</div>
+ 
+<!-- Bulk pricing tiers — visual builder -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+<div class="form-label">Bulk Pricing Tiers <span class="req">*</span></div>
+<button class="btn-add-tier" onclick="addTier()" style="margin-top:0;padding:5px 12px;font-size:11px;">+ Add Tier</button>
+</div>
+ 
+<!-- Tier header labels -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 32px;gap:8px;margin-bottom:4px;padding:0 2px;">
+<div style="font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:0.8px;">From (kg)</div>
+<div style="font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:0.8px;">To (kg)</div>
+<div style="font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:0.8px;">Price USD/kg</div>
+<div></div>
+</div>
+ 
+<div id="bulkTiers">
+<div class="bulk-tier-row">
+<input class="form-input mono" value="10" placeholder="10">
+<input class="form-input mono" value="49" placeholder="49">
+<div style="position:relative;"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-family:'DM Mono',monospace;">$</span><input class="form-input mono" value="19.50" style="padding-left:22px;"></div>
+<button class="btn-remove-tier" onclick="removeTier(this)" title="Remove">×</button>
+</div>
+<div class="bulk-tier-row">
+<input class="form-input mono" value="50" placeholder="50">
+<input class="form-input mono" value="499" placeholder="499">
+<div style="position:relative;"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-family:'DM Mono',monospace;">$</span><input class="form-input mono" value="17.50" style="padding-left:22px;"></div>
+<button class="btn-remove-tier" onclick="removeTier(this)" title="Remove">×</button>
+</div>
+<div class="bulk-tier-row">
+<input class="form-input mono" value="500" placeholder="500">
+<input class="form-input mono" value="∞" placeholder="∞">
+<div style="position:relative;"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-family:'DM Mono',monospace;">$</span><input class="form-input mono" value="14.20" style="padding-left:22px;"></div>
+<button class="btn-remove-tier" onclick="removeTier(this)" title="Remove">×</button>
+</div>
+</div>
+ 
+<!-- Live pricing preview -->
+<div id="pricingPreview" style="margin-top:14px;background:var(--forest);border-radius:10px;padding:12px 16px;">
+<div style="font-size:10px;font-weight:700;color:var(--goldL);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Preview — As seen by buyers</div>
+<div style="display:flex;gap:8px;">
+<div style="flex:1;background:rgba(255,255,255,0.07);border-radius:8px;padding:10px;text-align:center;">
+<div style="font-size:10px;color:rgba(255,255,255,0.5);margin-bottom:4px;">10–49 kg</div>
+<div style="font-size:16px;font-weight:700;color:white;font-family:'DM Mono',monospace;">$19.50<span style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5)">/kg</span></div>
+</div>
+<div style="flex:1;background:rgba(255,255,255,0.07);border-radius:8px;padding:10px;text-align:center;">
+<div style="font-size:10px;color:rgba(255,255,255,0.5);margin-bottom:4px;">50–499 kg</div>
+<div style="font-size:16px;font-weight:700;color:var(--goldL);font-family:'DM Mono',monospace;">$17.50<span style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.5)">/kg</span></div>
+</div>
+<div style="flex:1;background:rgba(74,124,89,0.25);border:1px solid rgba(127,185,138,0.3);border-radius:8px;padding:10px;text-align:center;">
+<div style="font-size:10px;color:var(--mint);margin-bottom:4px;">500+ kg ✦ Best</div>
+<div style="font-size:16px;font-weight:700;color:var(--mint);font-family:'DM Mono',monospace;">$14.20<span style="font-size:11px;font-weight:400;color:rgba(255,255,255,0.4)">/kg</span></div>
+</div>
+</div>
+<div style="margin-top:8px;font-size:11px;color:rgba(255,255,255,0.45);text-align:center;">MOQ 50 kg · FOB Binh Duong · Price valid 7 days</div>
+</div>
+ 
+<!-- Sample toggle -->
+<label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);margin-top:12px;" onclick="toggleSample(this)">
+<input type="checkbox" id="sampleToggle" checked style="accent-color:var(--sage);width:15px;height:15px;" onclick="event.stopPropagation()">
+<div>
+<div style="font-size:13px;font-weight:600;color:var(--forest);">Sample Available</div>
+<div style="font-size:11px;color:var(--muted);margin-top:1px;">Buyers can request a free sample before bulk order</div>
+</div>
+<div id="sampleSize" style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+<input class="form-input mono" value="2" style="max-width:60px;text-align:center;" onclick="event.stopPropagation()">
+<span style="font-size:12px;color:var(--muted);">kg</span>
+</div>
+</label>
+</div>
+ 
+<!-- SECTION 2: CERTIFICATIONS -->
+<div class="form-section">
+<div class="form-section-title">✓ Certifications — applies to this product</div>
+<div class="cert-check-grid">
+<label class="cert-check-item checked" onclick="toggleCert(this)">
+<input type="checkbox" checked>
+<div>
+<div class="cert-check-label">HACCP</div>
+<div class="cert-check-sub">Food Safety · Bureau Veritas</div>
+</div>
+<span style="margin-left:auto;font-size:16px;">✓</span>
+</label>
+<label class="cert-check-item checked" onclick="toggleCert(this)">
+<input type="checkbox" checked>
+<div>
+<div class="cert-check-label">BRC Grade A</div>
+<div class="cert-check-sub">Global Standard · SGS</div>
+</div>
+<span style="margin-left:auto;font-size:16px;">✓</span>
+</label>
+<label class="cert-check-item" onclick="toggleCert(this)">
+<input type="checkbox">
+<div>
+<div class="cert-check-label">USDA Organic</div>
+<div class="cert-check-sub">CCOF certified</div>
+</div>
+<span style="margin-left:auto;font-size:16px;color:var(--border);">○</span>
+</label>
+<label class="cert-check-item checked" onclick="toggleCert(this)">
+<input type="checkbox" checked>
+<div>
+<div class="cert-check-label">Kosher</div>
+<div class="cert-check-sub">Orthodox Union</div>
+</div>
+<span style="margin-left:auto;font-size:16px;">✓</span>
+</label>
+<label class="cert-check-item" onclick="toggleCert(this)">
+<input type="checkbox">
+<div>
+<div class="cert-check-label">Halal</div>
+<div class="cert-check-sub">MUI / JAKIM</div>
+</div>
+<span style="margin-left:auto;font-size:16px;color:var(--border);">○</span>
+</label>
+<label class="cert-check-item" onclick="toggleCert(this)">
+<input type="checkbox">
+<div>
+<div class="cert-check-label">Non-GMO</div>
+<div class="cert-check-sub">Non-GMO Project</div>
+</div>
+<span style="margin-left:auto;font-size:16px;color:var(--border);">○</span>
+</label>
+</div>
+<!-- Cert doc upload -->
+<div style="margin-top:10px;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px dashed var(--border);border-radius:8px;background:var(--card);cursor:pointer;" onclick="alert('Upload cert PDFs — connects to Adeptlink storage')">
+<span style="font-size:20px;">📎</span>
+<div>
+<div style="font-size:12px;font-weight:600;color:var(--forest);">Attach Certificate Documents</div>
+<div style="font-size:11px;color:var(--light);">PDF · Max 10MB · HACCP + BRC already on file from company profile</div>
+</div>
+<span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--sage);">Upload →</span>
+</div>
+</div>
+ 
+<!-- SECTION 3: STOCK & LOGISTICS -->
+<div class="form-section" style="margin-bottom:8px;">
+<div class="form-section-title">📦 Stock &amp; Logistics</div>
+<div class="form-grid-3">
+<div class="form-group">
+<label class="form-label">Available Stock</label>
+<div style="display:flex;align-items:center;gap:6px;">
+<input class="form-input mono" value="15" style="max-width:72px;">
+<select class="form-select">
+<option>ton</option>
+<option>kg</option>
+</select>
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Lead Time (days)</label>
+<input class="form-input mono" value="14" placeholder="14">
+</div>
+<div class="form-group">
+<label class="form-label">Price Valid (days)</label>
+<input class="form-input mono" value="7" placeholder="7">
+</div>
+</div>
+<!-- Stock status indicator -->
+<div style="display:flex;gap:8px;margin-top:4px;">
+<label style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:2px solid var(--sage);background:rgba(74,124,89,0.06);cursor:pointer;font-size:12px;font-weight:600;color:var(--sage);">
+<input type="radio" name="stockStatus" checked style="accent-color:var(--sage)"> In Stock
+</label>
+<label style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);">
+<input type="radio" name="stockStatus" style="accent-color:var(--amber)"> Limited
+</label>
+<label style="display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);">
+<input type="radio" name="stockStatus" style="accent-color:var(--rust)"> Pre-order Only
+</label>
+</div>
+</div>
+ 
+</div><!-- /drawer-body -->
+ 
+<div class="drawer-footer">
+<button class="btn-save-draft" onclick="saveAsDraft()">Save as Draft</button>
+<button class="btn-save" onclick="publishProduct()">✓ Publish to Catalog</button>
+</div>
+</div>
+</div>
+ 
+<!-- RFQ DETAIL OVERLAY -->
+<div class="overlay" id="rfqOverlay" onclick="closeOverlay(event)">
+<div class="rfq-detail">
+<div class="rfq-detail-header">
+<div>
+<div class="rfq-detail-title">RFQ — Vinpearl Hospitality Group</div>
+<div class="rfq-detail-sub">RFQ-2026-0318 · Received 2 hours ago · Da Nang, Vietnam</div>
+</div>
+<button class="btn-close" onclick="document.getElementById('rfqOverlay').classList.remove('show')">✕</button>
+</div>
+<div class="rfq-detail-body">
+<div class="detail-section">
+<div class="detail-section-title">Buyer Information</div>
+<div class="detail-grid">
+<div class="detail-field"><div class="detail-field-label">Company</div><div class="detail-field-value">Vinpearl Hospitality Group</div></div>
+<div class="detail-field"><div class="detail-field-label">Location</div><div class="detail-field-value">Da Nang, Vietnam</div></div>
+<div class="detail-field"><div class="detail-field-label">Buyer Type</div><div class="detail-field-value">Hotel Chain / Food Service</div></div>
+<div class="detail-field"><div class="detail-field-label">Verified</div><div class="detail-field-value">✓ Adeptlink Verified Buyer</div></div>
+</div>
+</div>
+<div class="detail-section">
+<div class="detail-section-title">Order Requirements</div>
+<div class="detail-grid">
+<div class="detail-field"><div class="detail-field-label">Product</div><div class="detail-field-value">W180 Cashews — Roasted, Unsalted</div></div>
+<div class="detail-field"><div class="detail-field-label">Quantity</div><div class="detail-field-value mono">500 kg / month (recurring)</div></div>
+<div class="detail-field"><div class="detail-field-label">Delivery</div><div class="detail-field-value">Da Nang · CIF preferred</div></div>
+<div class="detail-field"><div class="detail-field-label">Payment Terms</div><div class="detail-field-value">T/T Net 30 days</div></div>
+<div class="detail-field"><div class="detail-field-label">First Delivery</div><div class="detail-field-value mono">April 15, 2026</div></div>
+<div class="detail-field"><div class="detail-field-label">Contract Length</div><div class="detail-field-value">12 months renewable</div></div>
+</div>
+</div>
+<div class="detail-section">
+<div class="detail-section-title">Technical Specifications Required</div>
+<div class="card" style="border-radius:8px;">
+<table class="spec-table">
+<tr><td>Grade</td><td>W180 (Extra Large)</td></tr>
+<tr><td>Processing</td><td>Roasted, Unsalted</td></tr>
+<tr><td>Moisture max</td><td>≤ 4.0%</td></tr>
+<tr><td>Broken kernels max</td><td>≤ 2.0%</td></tr>
+<tr><td>Foreign matter max</td><td>≤ 0.1%</td></tr>
+<tr><td>Certifications required</td><td>HACCP mandatory · Kosher preferred</td></tr>
+<tr><td>Packaging</td><td>Vacuum-sealed 1kg or 5kg bags</td></tr>
+<tr><td>Sample required first?</td><td>Yes — 2kg sample before PO</td></tr>
+</table>
+</div>
+</div>
+<div class="detail-section">
+<div class="quote-form">
+<div class="ai-price-suggest" style="margin-bottom:14px;">
+<div class="ai-price-label">✦ AI Suggested Price <span class="ai-badge">ENTERPRISE</span></div>
+<div class="ai-price-val">$16.80 – $17.20 / kg CIF</div>
+<div class="ai-price-reason">Based on 12 similar W180 quotes this month · Your margin profile · Buyer avg order 480kg/mo · Market rate $17.40/kg</div>
+</div>
+<div class="quote-form-title">📝 Submit Your Quote</div>
+<div class="form-row">
+<div class="form-group">
+<label class="form-label">Unit Price (USD/kg)</label>
+<input class="form-input" placeholder="e.g. 16.80" value="16.80">
+</div>
+<div class="form-group">
+<label class="form-label">Incoterm</label>
+<input class="form-input" placeholder="CIF / FOB / EXW" value="CIF Da Nang">
+</div>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label class="form-label">Lead Time (days)</label>
+<input class="form-input" placeholder="e.g. 14" value="12">
+</div>
+<div class="form-group">
+<label class="form-label">Quote Valid Until</label>
+<input class="form-input" type="date" value="2026-03-16">
+</div>
+</div>
+<div class="form-group" style="margin-bottom:0">
+<label class="form-label">Notes to Buyer (optional)</label>
+<input class="form-input" placeholder="e.g. Sample shipment can be dispatched within 3 business days..." value="We can dispatch a 2kg sample within 3 business days. HACCP and Kosher certs attached.">
+</div>
+<button class="btn-quote" onclick="submitQuote()">✦ Submit Quote to Vinpearl — $8,400 USD/month</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+ 
+<!-- FOOTER -->
+<div class="page-footer">
+<span>© 2026 Dan On Foods Corporation · Dan-D-Pak B2B Portal</span>
+<span class="footer-logo">Powered by Adeptlink ✦ Canada–Vietnam B2B Food Trade Platform</span>
+<span>v1.0 · Demo Build</span>
+</div>
+ 
+<script>
+function showTab(tab) {
+['dashboard','rfq','products','analytics','profile'].forEach(t => {
+document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+});
+document.querySelectorAll('.nav-item').forEach((el,i) => {
+el.classList.remove('active');
+if(['dashboard','rfq','products','analytics','profile'][i]===tab) el.classList.add('active');
+});
+if(tab==='analytics') initCharts();
+}
+ 
+const weekLabels = ['W1 Jan','W2 Jan','W3 Jan','W4 Jan','W1 Feb','W2 Feb','W3 Feb','W1 Mar'];
+const gmvData = [0,0,0,0,4200,11800,21400,36600];
+const ordersData = [0,0,0,0,1,3,4,4];
+const rfqData = [0,0,0,0,2,5,6,4];
+let revenueChart, skuChart, chartInitialized=false, activeDataset='gmv';
+ 
+function initCharts() {
+if(chartInitialized) return;
+chartInitialized = true;
+const sageColor='#4a7c59', forestColor='#1a2e1a';
+ 
+const rCtx = document.getElementById('revenueChart').getContext('2d');
+revenueChart = new Chart(rCtx, {
+type: 'line',
+data: {
+labels: weekLabels,
+datasets:[{ label:'GMV (USD)', data:gmvData,
+borderColor:sageColor, backgroundColor:'rgba(74,124,89,0.08)',
+borderWidth:2.5, pointBackgroundColor:sageColor,
+pointRadius:5, pointHoverRadius:7, fill:true, tension:0.4 }]
+},
+options:{
+responsive:true,
+plugins:{
+legend:{display:false},
+tooltip:{ backgroundColor:forestColor, titleColor:'#f0d980', bodyColor:'#fff', padding:10,
+callbacks:{ label: ctx => activeDataset==='gmv' ? ` $${ctx.raw.toLocaleString()} USD` : ` ${ctx.raw}` }
+}
+},
+scales:{
+x:{ grid:{display:false}, ticks:{font:{family:'DM Mono',size:11},color:'#8a8a78'} },
+y:{ grid:{color:'rgba(0,0,0,0.04)'}, ticks:{font:{family:'DM Mono',size:11},color:'#8a8a78',
+callback: v => activeDataset==='gmv' ? '$'+v.toLocaleString() : v } }
+}
+}
+});
+ 
+const sCtx = document.getElementById('skuChart').getContext('2d');
+skuChart = new Chart(sCtx, {
+type: 'doughnut',
+data:{
+labels:['W180 Cashews','Almond Flour','Pistachio','Dried Cranberry','Spice Blends'],
+datasets:[{ data:[32400,18600,11200,8400,3400],
+backgroundColor:['#1a2e1a','#4a7c59','#7fb98a','#c8972a','#d4c9b0'],
+borderWidth:2, borderColor:'#faf8f3', hoverOffset:6 }]
+},
+options:{
+responsive:true, cutout:'62%',
+plugins:{
+legend:{ position:'bottom', labels:{font:{family:'DM Sans',size:11},color:'#6b6b5a',boxWidth:12} },
+tooltip:{ backgroundColor:forestColor, titleColor:'#f0d980', bodyColor:'#fff', padding:10,
+callbacks:{ label: ctx => ` $${ctx.raw.toLocaleString()} USD` } }
+}
+}
+});
+}
+ 
+function switchChart(type) {
+activeDataset = type;
+document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+event.target.classList.add('active');
+const dataMap={gmv:gmvData,orders:ordersData,rfq:rfqData};
+revenueChart.data.datasets[0].data = dataMap[type];
+revenueChart.update();
+}
+ 
+function openRFQ(id) { document.getElementById('rfqOverlay').classList.add('show'); }
+ 
+function closeOverlay(e) {
+if(e.target===document.getElementById('rfqOverlay'))
+document.getElementById('rfqOverlay').classList.remove('show');
+}
+ 
+function submitQuote() {
+const btn = document.querySelector('.btn-quote');
+btn.textContent='✓ Quote Submitted Successfully!';
+btn.style.background='var(--sage)'; btn.disabled=true;
+setTimeout(()=>{
+document.getElementById('rfqOverlay').classList.remove('show');
+btn.textContent='✦ Submit Quote to Vinpearl — $8,400 USD/month';
+btn.style.background='var(--forest)'; btn.disabled=false;
+},1800);
+}
+ 
+// ── ADD PRODUCT DRAWER ──────────────────────────────────
+function openAddProduct() {
+document.getElementById('addProductDrawer').classList.add('show');
+}
+function closeDrawer(e) {
+if(e.target === document.getElementById('addProductDrawer'))
+document.getElementById('addProductDrawer').classList.remove('show');
+}
+function toggleCert(label) {
+event.preventDefault();
+const cb = label.querySelector('input[type=checkbox]');
+cb.checked = !cb.checked;
+label.classList.toggle('checked', cb.checked);
+const icon = label.querySelector('span:last-child');
+if(icon) { icon.textContent = cb.checked ? '✓' : '○'; icon.style.color = cb.checked ? '' : 'var(--border)'; }
+}
+function addTier() {
+const container = document.getElementById('bulkTiers');
+const row = document.createElement('div');
+row.className = 'bulk-tier-row';
+row.innerHTML = `
+<input class="form-input mono" placeholder="0">
+<input class="form-input mono" placeholder="∞">
+<div style="position:relative;"><span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;font-family:'DM Mono',monospace;">$</span><input class="form-input mono" placeholder="0.00" style="padding-left:22px;"></div>
+<button class="btn-remove-tier" onclick="removeTier(this)" title="Remove">×</button>`;
+container.appendChild(row);
+}
+function toggleSample(label) {
+const cb = document.getElementById('sampleToggle');
+if(event.target === cb) return;
+cb.checked = !cb.checked;
+}
+function removeTier(btn) {
+const tiers = document.querySelectorAll('#bulkTiers .bulk-tier-row');
+if(tiers.length > 1) btn.closest('.bulk-tier-row').remove();
+}
+function saveAsDraft() {
+const btn = document.querySelector('.btn-save-draft');
+btn.textContent = '✓ Draft Saved';
+btn.style.borderColor = 'var(--sage)'; btn.style.color = 'var(--sage)';
+setTimeout(() => {
+btn.textContent = 'Save as Draft';
+btn.style.borderColor = ''; btn.style.color = '';
+}, 2000);
+}
+function publishProduct() {
+const btn = document.querySelector('.btn-save');
+btn.textContent = '✓ Published!';
+btn.style.background = 'var(--sage)';
+setTimeout(() => {
+document.getElementById('addProductDrawer').classList.remove('show');
+btn.textContent = '✓ Publish to Catalog';
+btn.style.background = 'var(--forest)';
+}, 1600);
+}
+ 
+window.addEventListener('load',()=>{
+setTimeout(()=>{
+document.querySelectorAll('.analytics-bar').forEach(b=>{
+const w=b.style.width; b.style.width='0';
+setTimeout(()=>b.style.width=w,100);
+});
+},300);
+});
+</script>
+</body>
+</html>
